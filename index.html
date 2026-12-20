@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>BMPD 작성 (BM 이슈 공유)</title>
+<meta name="claude:search" content="현장 QR로 접속해 BMPD(BM 이슈 공유)를 작성하는 모바일 폼. 발생시간과 공정(CMA01~BMA20)을 고르면 Process Detail이 옆에 표시되고, Parts·불량현상·Cause·Keyword를 선택하거나 직접 입력해 현상·원인·조치와 함께 카카오톡 오픈채팅방에 붙여넣을 문구를 만든다. 설비 고장 보고 양식, 체크리스트형 입력 폼과 비슷하다. QR 코드 생성 기능도 있다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5f7;--cd:#fff;--tx:#1a1d21;--mu:#5d6673;--bd:#cfd5dd;--ac:#1f4fd1;--at:#fff;--er:#b42318;--ok:#067647;--hb:#eaf0ff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151a;--cd:#1c2027;--tx:#e8ebef;--mu:#9aa4b1;--bd:#363d48;--ac:#6c93ff;--at:#0b1220;--er:#ff8a80;--ok:#5fd39a;--hb:#1f2a44;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151a;--cd:#1c2027;--tx:#e8ebef;--mu:#9aa4b1;--bd:#363d48;--ac:#6c93ff;--at:#0b1220;--er:#ff8a80;--ok:#5fd39a;--hb:#1f2a44;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 6px}
+.mu{color:var(--mu);font-size:14px;margin:0 0 12px}
+.cd{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.cd h2{font-size:15px;margin:0 0 10px;color:var(--mu)}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+label:first-child{margin-top:0}
+select,input,textarea,button{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:10px;width:100%}
+input[hidden]{display:none}
+textarea{min-height:76px;resize:vertical}
+.g{display:grid;gap:10px 12px;grid-template-columns:1fr}
+@media(min-width:560px){.g{grid-template-columns:1fr 1fr}}
+.g label{margin-top:0}
+.g input{margin-top:6px}
+.pr{display:flex;gap:10px}
+.pr select{flex:0 0 38%}
+#dt{flex:1;border:1px dashed var(--bd);border-radius:8px;padding:8px 10px;background:var(--hb);font-size:14px;min-height:44px;color:var(--mu)}
+#dt ul{margin:0;padding-left:18px;color:var(--tx)}
+.tr{display:flex;gap:8px}
+.tr button{width:auto;white-space:nowrap}
+button{cursor:pointer;font-weight:700}
+.pri{background:var(--ac);color:var(--at);border-color:var(--ac);padding:14px}
+.bt{display:grid;gap:8px;margin-top:10px}
+#m{min-height:22px;font-size:14px;font-weight:700;margin-top:8px}
+.er{color:var(--er)}.ok{color:var(--ok)}
+#pv{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:200px;white-space:pre-wrap}
+summary{cursor:pointer;font-weight:700}
+#qr img{display:block;margin:10px auto;max-width:100%;height:auto;image-rendering:pixelated}
+a{color:var(--ac)}
+</style>
+</head>
+<body>
+<main>
+<h1>BMPD 작성 · BM 이슈 공유</h1>
+<p class="mu">작성 후 아래 파란 버튼을 누르면 문구가 복사되고 오픈채팅방이 열립니다. 붙여넣기 후 전송하세요.</p>
+
+<div class="cd">
+  <label for="t1">1. 발생시간</label>
+  <div class="tr"><input id="t1" type="datetime-local"><button type="button" onclick="now('t1')">지금</button></div>
+  <label for="proc">2. 공정</label>
+  <div class="pr"><select id="proc"></select><div id="dt">공정을 선택하면 Process Detail이 표시됩니다.</div></div>
+</div>
+
+<div class="cd">
+  <h2>분류 (Lawdata) · 목록에 없으면 “그 외”를 선택해 직접 입력</h2>
+  <div class="g">
+    <div><label for="parts">Parts</label><select id="parts"></select><input id="partsX" hidden placeholder="Parts 직접 입력"></div>
+    <div><label for="defect">불량현상</label><select id="defect"></select><input id="defectX" hidden placeholder="불량현상 직접 입력"></div>
+    <div><label for="cs">Cause</label><select id="cs"></select><input id="csX" hidden placeholder="Cause 직접 입력"></div>
+    <div><label for="kw">Keyword</label><select id="kw"></select><input id="kwX" hidden placeholder="Keyword 직접 입력"></div>
+  </div>
+</div>
+
+<div class="cd">
+  <label for="sym">3. 현상</label><textarea id="sym" placeholder="예) 볼트 체결 NG"></textarea>
+  <label for="rsn">4. 원인</label><textarea id="rsn" placeholder="예) 탑플레이트 위치 안 맞음"></textarea>
+  <label for="act">5. 조치</label><textarea id="act" placeholder="예) 스텝 초기화 및 탭 작업 후 가동"></textarea>
+  <label for="t2">6. 종료시간</label>
+  <div class="tr"><input id="t2" type="time"><button type="button" onclick="now('t2')">지금</button></div>
+</div>
+
+<div class="cd">
+  <h2>미리보기 (카카오톡에 붙여넣을 문구)</h2>
+  <textarea id="pv" readonly></textarea>
+  <div class="bt">
+    <button type="button" class="pri" onclick="send(1)">복사하고 카카오톡 오픈채팅방 열기</button>
+    <button type="button" onclick="send(0)">문구만 복사</button>
+  </div>
+  <div id="m"></div>
+  <a id="kk" hidden target="_blank" rel="noopener">열리지 않으면 여기를 눌러 오픈채팅방 열기</a>
+</div>
+
+<details class="cd" id="qd">
+  <summary>QR 코드 만들기 (현장 부착용)</summary>
+  <label for="qurl">QR에 연결할 주소</label>
+  <input id="qurl" type="url" inputmode="url" placeholder="https://…">
+  <div class="tr" style="margin-top:8px"><button type="button" id="qf">이 폼 주소</button><button type="button" id="qk">오픈채팅방 주소</button></div>
+  <div id="qr"></div>
+  <p class="mu">QR 이미지를 길게 누르거나 우클릭해 저장하거나, 화면을 캡처해 출력하세요.</p>
+</details>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+const KAKAO="https://open.kakao.com/o/gQPVdwVi";
+const D={"procs": [["CMA01", ["Cell Loading"]], ["CMA02", ["Cell Align", "Cell Inspection", "Cell OK/NG Sorting", "Lead Cutting", "Lead R Bending"]], ["CMA03", ["Cell Pitch Change"]], ["CMA04", ["Cell Reverse"]], ["CMA05", ["Hot Melt 도포"]], ["CMA06", ["PU Pad & Aerogel Ass'y"]], ["CMA07", ["PU Pad & Aerogel Hot Melt 도포"]], ["CMA08", ["Cell Supply(With Shuttle"]], ["CMA09", ["CMA Stacking"]], ["CMA10", ["End Plate Ass'y & Skid 안착"]], ["CMA11", ["Stacking Inspection"]], ["CMA12", ["Metal Strap Ass'y"]], ["CMA13", ["Busbar HSG LD Ass'y & Bolting (2 Point)"]], ["CMA14", ["Busbar HSG RD Ass'y & Bolting (2 Point)"]], ["CMA15", ["Busbar HSG LD/RD Bolting (4 Point)"]], ["CMA17", ["CMA Lead Bending"]], ["CMA18", ["CMA Lead Bending Inspection"]], ["CMA19", ["CMA Lead Welding #1", "CMA Lead Welding #2"]], ["CMA20", ["CMA Lead Welding Inspection"]], ["CMA21", ["Filp Test"]], ["CMA22", ["Gas Inspection"]], ["CMA23", ["Mica Sheet Assembly & Inspection"]], ["CMA24", ["Buffer Conveyor"]], ["CMA25", ["CMA Supply"]], ["BMA01", ["Heat Sink Ass'y"]], ["BMA02", ["Thermal Resin Dispensing"]], ["BMA03", ["Thermal Resin Inspection"]], ["BMA04", ["Heat Sink Ass'y & CMA Bottom Screw Fastening"]], ["BMA05", ["BMA & SKID Ass'y"]], ["BMA06", ["BMA SKID Lifter"]], ["BMA07", ["Rework Port"]], ["BMA08", ["CMA Bracket Ass’y Loading & Bolt Fastening"]], ["BMA09", ["CMA Inter-Busbar-A, B Ass’y & Nut Fastening"]], ["BMA10", ["FFC Sensing Cable Ass’y"]], ["BMA11", ["Support Bracket loading NUT Fastening (PBMS Ass’y)"]], ["BMA12", ["Front Plate Loading & Bolt Fastening"]], ["BMA13", ["Front Plate Bolt Auto Fastening"]], ["BMA14", ["Rear Plate Loading & Bolt Fastening"]], ["BMA15", ["Top Plate Ass’y & Bolt Fastening"]], ["BMA16", ["Pack Leak Test & GB Test"]], ["BMA17", ["HI-POT Inspection (절연저항/내전압/접지 연속성)"]], ["BMA18", ["Pack EOL"]], ["BMA19", ["외관 검사 (5면 비전 검사)"]], ["BMA20", ["Pack Unloading & Packaging"]]], "parts": ["센서", "통전밸크로", "LMS", "PC", "C/V", "체결기", "비전 (검사)", "BCR", "CP", "용접기", "TRF", "얼라인", "EMO", "서보모터", "스키드", "비전 (얼라인)", "NG대차", "리프트", "핀", "레진", "자재 투입부", "실린더", "벤딩기", "R벤딩기", "리크 검사기", "핫멜트", "HMI", "가압지그", "매거진", "벨트", "프로브", "NG배출구", "턴 C/V", "다관절 로봇", "자재 배출부", "라벨 프린터", "셀 박스", "제외", "공정", "에어블로우", "스테킹", "검사기", "스캐너", "팝업", "EOL", "케이블베어", "피더", "재투입", "흡착패드", "자재", "볼트"], "defect": ["미감지", "접촉불량", "마모", "압력저하", "통신이상", "미구동", "체결불량", "검사NG", "미인식", "OFF", "오염", "간섭", "오위치", "오터치", "그립불량", "과부하", "데이터 이상", "걸림", "리밋에러", "미적용", "전원OFF", "미삽입", "시간초과", "피더불량", "자재소진", "ROI이탈", "오감지", "무언정지", "볼트풀림", "위치이탈", "오설정", "흡착불량", "파손", "오인식", "오동작", "처짐", "작업불량", "도포불량", "소음발생", "미출력", "과전압", "제외", "미동작", "낙하", "스트로크", "도포끊김", "인버터", "갭불량", "감지이상", "연속분사", "자재불량", "타임아웃", "결합풀림", "와이어 처짐", "미부착", "보고누락", "인터락", "가성불량", "탈락", "DCIR 불량", "불량/오투입", "제어프로그램 이상", "공압", "TRIP", "청소"], "cause": ["Human", "Set-up(Equip)", "Material", "Process Spec", "EOL", "PLC", "Safety", "Vision", "Mecha", "Welding", "Communication", "Elec", "Robot", "Vision & Robot", "MES", "CABLE", "resin", "PC", "생산준비", "제외"], "kw": {"Human": ["작업자 미스"], "Set-up(Equip)": ["기구 세팅 미흡", "볼트/너트 풀림", "BCR 세팅 미흡", "감지 센서 세팅 미흡", "실린더 이상", "실린더 센서 세팅 미흡", "기구 불량", "점착제 도포 장치이상", "PAD 흡착 이상", "설계 미스/보완"], "Material": ["자재 누락/오투입", "자재 박스 이상", "자재 품질 이상"], "Process Spec": ["MDD 업데이트 누락", "공정 조건 미흡"], "EOL": ["검사 프로그램 이상", "검사 계측기 이상"], "PLC": ["제어 프로그램 이상", "무언정지", "설정 미스"], "Safety": ["휴먼 에러"], "Vision": ["비전 프로그램 다운", "비전 과검", "비전 통신/Alive Error", "비전 프로그램 오류", "검사 NG"], "Mecha": [], "Welding": ["LDD NG/이상", "용접 프로그램 이상", "용접기 이상"], "Communication": [], "Elec": [], "Robot": ["PAD 흡착 이상", "Robot 티칭 미흡", "배선 배관 이상", "실린더 센서 세팅 미흡", "Robot 프로그램 이상"], "Vision & Robot": [], "MES": ["MES 이상"], "CABLE": [], "resin": ["air 유입"], "PC": [], "생산준비": [], "제외": ["클리닝"]}, "kwx": ["검사NG", "비전검사NG", "계측검사NG", "비전셋팅미흡", "자재박스", "MES알람", "설정 미스", "센서 미흡", "센서 (실린더) 미흡", "자재기인", "인버터 알람", "제외", "P/G Dwon", "흡착알람", "미슈팅", "비전 오셋팅", "정기청소", "단선"]};
+const OT="__other__",$=i=>document.getElementById(i),PM=Object.fromEntries(D.procs);
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+function stamp(dt){const d=new Date(),h=pad(d.getHours())+":"+pad(d.getMinutes());return dt?d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+h:h}
+function now(id){$(id).value=stamp(id==="t1");upd()}
+function fillSel(id,list,ph){const s=$(id);s.innerHTML="";s.add(new Option(ph,""));list.forEach(v=>s.add(new Option(v,v)));s.add(new Option("그 외 (직접 입력)",OT))}
+function fillKw(){
+  const s=$("kw"),c=$("cs").value;s.innerHTML="";s.add(new Option("선택",""));$("kwX").hidden=true;
+  const grp=(l,a)=>{if(!a.length)return;const g=document.createElement("optgroup");g.label=l;a.forEach(v=>g.appendChild(new Option(v,v)));s.appendChild(g)};
+  grp((c&&c!==OT?c+" ":"")+"Keyword",c&&c!==OT?(D.kw[c]||[]):[]);
+  grp("미분류 Keyword",D.kwx);
+  s.add(new Option("그 외 (직접 입력)",OT));
+}
+function val(k){const v=$(k).value;return v===OT?$(k+"X").value.trim():v}
+function fmt(v){return v?v.replace("T"," ").replace(/-/g,"."):""}
+function build(){
+  const t=id=>$(id).value.trim().replace(/\n+/g,"\n   ");
+  const L=["<<BM 이슈 공유>>","1. 발생시간 : "+fmt($("t1").value),"2. 공정 : "+$("proc").value,"3. 현상 : "+t("sym"),"4. 원인 : "+t("rsn"),"5. 조치 : "+t("act"),"6. 종료시간 : "+$("t2").value];
+  const tg=[["Parts","parts"],["불량현상","defect"],["Cause","cs"],["Keyword","kw"]].map(x=>[x[0],val(x[1])]).filter(x=>x[1]);
+  if(tg.length)L.push("","※ 분류 : "+tg.map(x=>x[0]+"="+x[1]).join(" | "));
+  return L.join("\n");
+}
+function upd(){$("pv").value=build()}
+function msg(t,c){const m=$("m");m.textContent=t;m.className=c}
+function copySync(s){const p=$("pv");p.value=s;p.focus();p.select();p.setSelectionRange(0,s.length);try{return document.execCommand("copy")}catch(e){return false}}
+function fin(ok,open,w){
+  if(!ok)return msg("자동 복사에 실패했습니다. 위 미리보기 문구를 길게 눌러 직접 복사하세요.","er");
+  if(!open)return msg("복사 완료. 오픈채팅방에 붙여넣기 후 전송하세요.","ok");
+  if(!KAKAO)return msg("복사 완료. 오픈채팅방 링크가 아직 설정되지 않았습니다.","er");
+  if(!w)w=window.open(KAKAO,"_blank");
+  $("kk").href=KAKAO;$("kk").hidden=false;
+  msg("복사 완료 → 오픈채팅방에 붙여넣기 후 전송하세요.","ok");
+}
+function send(open){
+  const miss=[["발생시간","t1"],["공정","proc"],["현상","sym"],["원인","rsn"],["조치","act"],["종료시간","t2"]].filter(x=>!$(x[1]).value.trim()).map(x=>x[0]);
+  if(miss.length)return msg("미입력 항목: "+miss.join(", "),"er");
+  const t=build();let ok=copySync(t),w=null;
+  if(open&&KAKAO&&ok)w=window.open(KAKAO,"_blank");
+  if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t).then(()=>fin(true,open,null),()=>fin(false,open,null));
+  else fin(ok,open,w);
+}
+function mkqr(){
+  const u=$("qurl").value.trim(),e=$("qr");e.innerHTML="";
+  if(!u||typeof qrcode!=="function")return;
+  try{const q=qrcode(0,"M");q.addData(u);q.make();e.innerHTML=q.createImgTag(6,16)}catch(x){e.textContent="주소가 너무 깁니다."}
+}
+
+/* init */
+const ps=$("proc");ps.add(new Option("선택",""));
+["CMA","BMA"].forEach(p=>{const g=document.createElement("optgroup");g.label=p;D.procs.filter(x=>x[0].indexOf(p)===0).forEach(x=>g.appendChild(new Option(x[0],x[0])));ps.appendChild(g)});
+ps.addEventListener("change",()=>{const d=PM[ps.value]||[];$("dt").innerHTML=d.length?"<ul>"+d.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"공정을 선택하면 Process Detail이 표시됩니다."});
+fillSel("parts",D.parts,"선택");fillSel("defect",D.defect,"선택");fillSel("cs",D.cause,"선택");fillKw();
+["parts","defect","cs","kw"].forEach(k=>$(k).addEventListener("change",()=>{$(k+"X").hidden=$(k).value!==OT;if(k==="cs")fillKw();upd()}));
+document.addEventListener("input",upd);
+$("t1").value=stamp(true);upd();
+const h0=location.href;$("qurl").value=/^https?:/.test(h0)?h0:"";
+$("qurl").addEventListener("input",mkqr);
+$("qf").onclick=()=>{$("qurl").value=/^https?:/.test(h0)?h0:"";mkqr()};
+$("qk").onclick=()=>{$("qurl").value=KAKAO;mkqr()};
+$("qd").addEventListener("toggle",mkqr);
+</script>
+</body>
+</html>
