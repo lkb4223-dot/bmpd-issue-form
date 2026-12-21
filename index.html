@@ -42,6 +42,9 @@ button{cursor:pointer;font-weight:700}
 summary{cursor:pointer;font-weight:700}
 #qr img{display:block;margin:10px auto;max-width:100%;height:auto;image-rendering:pixelated}
 a{color:var(--ac)}
+#ln button{flex:1;padding:14px}
+.on{background:var(--ac);color:var(--at);border-color:var(--ac)}
+#sym,#rsn{margin-top:6px}
 </style>
 </head>
 <body>
@@ -50,6 +53,8 @@ a{color:var(--ac)}
 <p class="mu">작성 후 아래 파란 버튼을 누르면 문구가 복사되고 오픈채팅방이 열립니다. 붙여넣기 후 전송하세요.</p>
 
 <div class="cd">
+  <label>라인 (전송할 오픈채팅방)</label>
+  <div class="tr" id="ln"><button type="button" data-l="1">1라인</button><button type="button" data-l="2">2라인</button><button type="button" data-l="3">3라인</button></div>
   <label for="t1">1. 발생시간</label>
   <div class="tr"><input id="t1" type="datetime-local"><button type="button" onclick="now('t1')">지금</button></div>
   <label for="proc">2. 공정</label>
@@ -67,18 +72,22 @@ a{color:var(--ac)}
 </div>
 
 <div class="cd">
-  <label for="sym">3. 현상</label><textarea id="sym" placeholder="예) 볼트 체결 NG"></textarea>
-  <label for="rsn">4. 원인</label><textarea id="rsn" placeholder="예) 탑플레이트 위치 안 맞음"></textarea>
+  <label for="symS">3. 현상</label><select id="symS"></select><textarea id="sym" hidden placeholder="현상 직접 입력 (예: 볼트 체결 NG)"></textarea>
+  <label for="rsnS">4. 원인</label><select id="rsnS"></select><textarea id="rsn" hidden placeholder="원인 직접 입력 (예: 탑플레이트 위치 안 맞음)"></textarea>
   <label for="act">5. 조치</label><textarea id="act" placeholder="예) 스텝 초기화 및 탭 작업 후 가동"></textarea>
   <label for="t2">6. 종료시간</label>
   <div class="tr"><input id="t2" type="time"><button type="button" onclick="now('t2')">지금</button></div>
+  <div class="g" style="margin-top:12px">
+    <div><label for="pm">7. PM조치 필요 여부</label><select id="pm"><option value="">선택</option><option>필요</option><option>불필요</option></select></div>
+    <div><label for="ng">8. NG 배출 여부</label><select id="ng"><option value="">선택</option><option>있음</option><option>없음</option></select></div>
+  </div>
 </div>
 
 <div class="cd">
   <h2>미리보기 (카카오톡에 붙여넣을 문구)</h2>
   <textarea id="pv" readonly></textarea>
   <div class="bt">
-    <button type="button" class="pri" onclick="send(1)">복사하고 카카오톡 오픈채팅방 열기</button>
+    <button type="button" id="go" class="pri" onclick="send(1)">복사하고 카카오톡 오픈채팅방 열기</button>
     <button type="button" onclick="send(0)">문구만 복사</button>
   </div>
   <div id="m"></div>
@@ -89,16 +98,17 @@ a{color:var(--ac)}
   <summary>QR 코드 만들기 (현장 부착용)</summary>
   <label for="qurl">QR에 연결할 주소</label>
   <input id="qurl" type="url" inputmode="url" placeholder="https://…">
-  <div class="tr" style="margin-top:8px"><button type="button" id="qf">이 폼 주소</button><button type="button" id="qk">오픈채팅방 주소</button></div>
+  <div class="tr" style="margin-top:8px"><button type="button" id="qf">이 폼 주소</button><button type="button" id="q1">1라인용</button><button type="button" id="q2">2라인용</button><button type="button" id="q3">3라인용</button></div>
   <div id="qr"></div>
-  <p class="mu">QR 이미지를 길게 누르거나 우클릭해 저장하거나, 화면을 캡처해 출력하세요.</p>
+  <p class="mu">QR 이미지를 길게 누르거나 우클릭해 저장하거나, 화면을 캡처해 출력하세요. 1라인용·2라인용 QR은 열면 해당 라인이 미리 선택됩니다.</p>
 </details>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
-const KAKAO="https://open.kakao.com/o/gQPVdwVi";
-const D={"procs": [["CMA01", ["Cell Loading"]], ["CMA02", ["Cell Align", "Cell Inspection", "Cell OK/NG Sorting", "Lead Cutting", "Lead R Bending"]], ["CMA03", ["Cell Pitch Change"]], ["CMA04", ["Cell Reverse"]], ["CMA05", ["Hot Melt 도포"]], ["CMA06", ["PU Pad & Aerogel Ass'y"]], ["CMA07", ["PU Pad & Aerogel Hot Melt 도포"]], ["CMA08", ["Cell Supply(With Shuttle"]], ["CMA09", ["CMA Stacking"]], ["CMA10", ["End Plate Ass'y & Skid 안착"]], ["CMA11", ["Stacking Inspection"]], ["CMA12", ["Metal Strap Ass'y"]], ["CMA13", ["Busbar HSG LD Ass'y & Bolting (2 Point)"]], ["CMA14", ["Busbar HSG RD Ass'y & Bolting (2 Point)"]], ["CMA15", ["Busbar HSG LD/RD Bolting (4 Point)"]], ["CMA17", ["CMA Lead Bending"]], ["CMA18", ["CMA Lead Bending Inspection"]], ["CMA19", ["CMA Lead Welding #1", "CMA Lead Welding #2"]], ["CMA20", ["CMA Lead Welding Inspection"]], ["CMA21", ["Filp Test"]], ["CMA22", ["Gas Inspection"]], ["CMA23", ["Mica Sheet Assembly & Inspection"]], ["CMA24", ["Buffer Conveyor"]], ["CMA25", ["CMA Supply"]], ["BMA01", ["Heat Sink Ass'y"]], ["BMA02", ["Thermal Resin Dispensing"]], ["BMA03", ["Thermal Resin Inspection"]], ["BMA04", ["Heat Sink Ass'y & CMA Bottom Screw Fastening"]], ["BMA05", ["BMA & SKID Ass'y"]], ["BMA06", ["BMA SKID Lifter"]], ["BMA07", ["Rework Port"]], ["BMA08", ["CMA Bracket Ass’y Loading & Bolt Fastening"]], ["BMA09", ["CMA Inter-Busbar-A, B Ass’y & Nut Fastening"]], ["BMA10", ["FFC Sensing Cable Ass’y"]], ["BMA11", ["Support Bracket loading NUT Fastening (PBMS Ass’y)"]], ["BMA12", ["Front Plate Loading & Bolt Fastening"]], ["BMA13", ["Front Plate Bolt Auto Fastening"]], ["BMA14", ["Rear Plate Loading & Bolt Fastening"]], ["BMA15", ["Top Plate Ass’y & Bolt Fastening"]], ["BMA16", ["Pack Leak Test & GB Test"]], ["BMA17", ["HI-POT Inspection (절연저항/내전압/접지 연속성)"]], ["BMA18", ["Pack EOL"]], ["BMA19", ["외관 검사 (5면 비전 검사)"]], ["BMA20", ["Pack Unloading & Packaging"]]], "parts": ["센서", "통전밸크로", "LMS", "PC", "C/V", "체결기", "비전 (검사)", "BCR", "CP", "용접기", "TRF", "얼라인", "EMO", "서보모터", "스키드", "비전 (얼라인)", "NG대차", "리프트", "핀", "레진", "자재 투입부", "실린더", "벤딩기", "R벤딩기", "리크 검사기", "핫멜트", "HMI", "가압지그", "매거진", "벨트", "프로브", "NG배출구", "턴 C/V", "다관절 로봇", "자재 배출부", "라벨 프린터", "셀 박스", "제외", "공정", "에어블로우", "스테킹", "검사기", "스캐너", "팝업", "EOL", "케이블베어", "피더", "재투입", "흡착패드", "자재", "볼트"], "defect": ["미감지", "접촉불량", "마모", "압력저하", "통신이상", "미구동", "체결불량", "검사NG", "미인식", "OFF", "오염", "간섭", "오위치", "오터치", "그립불량", "과부하", "데이터 이상", "걸림", "리밋에러", "미적용", "전원OFF", "미삽입", "시간초과", "피더불량", "자재소진", "ROI이탈", "오감지", "무언정지", "볼트풀림", "위치이탈", "오설정", "흡착불량", "파손", "오인식", "오동작", "처짐", "작업불량", "도포불량", "소음발생", "미출력", "과전압", "제외", "미동작", "낙하", "스트로크", "도포끊김", "인버터", "갭불량", "감지이상", "연속분사", "자재불량", "타임아웃", "결합풀림", "와이어 처짐", "미부착", "보고누락", "인터락", "가성불량", "탈락", "DCIR 불량", "불량/오투입", "제어프로그램 이상", "공압", "TRIP", "청소"], "cause": ["Human", "Set-up(Equip)", "Material", "Process Spec", "EOL", "PLC", "Safety", "Vision", "Mecha", "Welding", "Communication", "Elec", "Robot", "Vision & Robot", "MES", "CABLE", "resin", "PC", "생산준비", "제외"], "kw": {"Human": ["작업자 미스"], "Set-up(Equip)": ["기구 세팅 미흡", "볼트/너트 풀림", "BCR 세팅 미흡", "감지 센서 세팅 미흡", "실린더 이상", "실린더 센서 세팅 미흡", "기구 불량", "점착제 도포 장치이상", "PAD 흡착 이상", "설계 미스/보완"], "Material": ["자재 누락/오투입", "자재 박스 이상", "자재 품질 이상"], "Process Spec": ["MDD 업데이트 누락", "공정 조건 미흡"], "EOL": ["검사 프로그램 이상", "검사 계측기 이상"], "PLC": ["제어 프로그램 이상", "무언정지", "설정 미스"], "Safety": ["휴먼 에러"], "Vision": ["비전 프로그램 다운", "비전 과검", "비전 통신/Alive Error", "비전 프로그램 오류", "검사 NG"], "Mecha": [], "Welding": ["LDD NG/이상", "용접 프로그램 이상", "용접기 이상"], "Communication": [], "Elec": [], "Robot": ["PAD 흡착 이상", "Robot 티칭 미흡", "배선 배관 이상", "실린더 센서 세팅 미흡", "Robot 프로그램 이상"], "Vision & Robot": [], "MES": ["MES 이상"], "CABLE": [], "resin": ["air 유입"], "PC": [], "생산준비": [], "제외": ["클리닝"]}, "kwx": ["검사NG", "비전검사NG", "계측검사NG", "비전셋팅미흡", "자재박스", "MES알람", "설정 미스", "센서 미흡", "센서 (실린더) 미흡", "자재기인", "인버터 알람", "제외", "P/G Dwon", "흡착알람", "미슈팅", "비전 오셋팅", "정기청소", "단선"]};
+const ROOMS={"1":"https://open.kakao.com/o/gFiQEnVi","2":"https://open.kakao.com/o/g7IFawVi","3":""};/* 라인별 카카오톡 오픈채팅방 링크 */
+let LINE="",KAKAO="";
+const D={"procs": [["CMA01", ["Cell Loading"]], ["CMA02", ["Cell Align", "Cell Inspection", "Cell OK/NG Sorting", "Lead Cutting", "Lead R Bending"]], ["CMA03", ["Cell Pitch Change"]], ["CMA04", ["Cell Reverse"]], ["CMA05", ["Hot Melt 도포"]], ["CMA06", ["PU Pad & Aerogel Ass'y"]], ["CMA07", ["PU Pad & Aerogel Hot Melt 도포"]], ["CMA08", ["Cell Supply(With Shuttle"]], ["CMA09", ["CMA Stacking"]], ["CMA10", ["End Plate Ass'y & Skid 안착"]], ["CMA11", ["Stacking Inspection"]], ["CMA12", ["Metal Strap Ass'y"]], ["CMA13", ["Busbar HSG LD Ass'y & Bolting (2 Point)"]], ["CMA14", ["Busbar HSG RD Ass'y & Bolting (2 Point)"]], ["CMA15", ["Busbar HSG LD/RD Bolting (4 Point)"]], ["CMA17", ["CMA Lead Bending"]], ["CMA18", ["CMA Lead Bending Inspection"]], ["CMA19", ["CMA Lead Welding #1", "CMA Lead Welding #2"]], ["CMA20", ["CMA Lead Welding Inspection"]], ["CMA21", ["Filp Test"]], ["CMA22", ["Gas Inspection"]], ["CMA23", ["Mica Sheet Assembly & Inspection"]], ["CMA24", ["Buffer Conveyor"]], ["CMA25", ["CMA Supply"]], ["BMA01", ["Heat Sink Ass'y"]], ["BMA02", ["Thermal Resin Dispensing"]], ["BMA03", ["Thermal Resin Inspection"]], ["BMA04", ["Heat Sink Ass'y & CMA Bottom Screw Fastening"]], ["BMA05", ["BMA & SKID Ass'y"]], ["BMA06", ["BMA SKID Lifter"]], ["BMA07", ["Rework Port"]], ["BMA08", ["CMA Bracket Ass’y Loading & Bolt Fastening"]], ["BMA09", ["CMA Inter-Busbar-A, B Ass’y & Nut Fastening"]], ["BMA10", ["FFC Sensing Cable Ass'y"]], ["BMA11", ["Support Bracket loading NUT Fastening (PBMS Ass'y)"]], ["BMA12", ["Front Plate Loading & Bolt Fastening"]], ["BMA13", ["Front Plate Bolt Auto Fastening"]], ["BMA14", ["Rear Plate Loading & Bolt Fastening"]], ["BMA15", ["Top Plate Ass’y & Bolt Fastening"]], ["BMA16", ["Pack Leak Test & GB Test"]], ["BMA17", ["HI-POT Inspection (절연저항/내전압/접지 연속성)"]], ["BMA18", ["Pack EOL"]], ["BMA19", ["외관 검사 (5면 비전 검사)"]], ["BMA20", ["Pack Unloading & Packaging"]]], "parts": ["센서", "통전밸크로", "LMS", "PC", "C/V", "체결기", "비전 (검사)", "BCR", "CP", "용접기", "TRF", "얼라인", "EMO", "서보모터", "스키드", "비전 (얼라인)", "NG대차", "리프트", "핀", "레진", "자재 투입부", "실린더", "벤딩기", "R벤딩기", "리크 검사기", "핫멜트", "HMI", "가압지그", "매거진", "벨트", "프로브", "NG배출구", "턴 C/V", "다관절 로봇", "자재 배출부", "라벨 프린터", "셀 박스", "제외", "공정", "에어블로우", "스테킹", "검사기", "스캐너", "팝업", "EOL", "케이블베어", "피더", "재투입", "흡착패드", "자재", "볼트"], "defect": ["미감지", "접촉불량", "마모", "압력저하", "통신이상", "미구동", "체결불량", "검사NG", "미인식", "OFF", "오염", "간섭", "오위치", "오터치", "그립불량", "과부하", "데이터 이상", "걸림", "리밋에러", "미적용", "전원OFF", "미삽입", "시간초과", "피더불량", "자재소진", "ROI이탈", "오감지", "무언정지", "볼트풀림", "위치이탈", "오설정", "흡착불량", "파손", "오인식", "오동작", "처짐", "작업불량", "도포불량", "소음발생", "미출력", "과전압", "제외", "미동작", "낙하", "스트로크", "도포끊김", "인버터", "갭불량", "감지이상", "연속분사", "자재불량", "타임아웃", "결합풀림", "와이어 처짐", "미부착", "보고누락", "인터락", "가성불량", "탈락", "DCIR 불량", "불량/오투입", "제어프로그램 이상", "공압", "TRIP", "청소"], "cause": ["Human", "Set-up(Equip)", "Material", "Process Spec", "EOL", "PLC", "Safety", "Vision", "Mecha", "Welding", "Communication", "Elec", "Robot", "Vision & Robot", "MES", "CABLE", "resin", "PC", "생산준비", "제외"], "kw": {"Human": ["작업자 미스"], "Set-up(Equip)": ["기구 세팅 미흡", "볼트/너트 풀림", "BCR 세팅 미흡", "감지 센서 세팅 미흡", "실린더 이상", "실린더 센서 세팅 미흡", "기구 불량", "점착제 도포 장치이상", "PAD 흡착 이상", "설계 미스/보완"], "Material": ["자재 누락/오투입", "자재 박스 이상", "자재 품질 이상"], "Process Spec": ["MDD 업데이트 누락", "공정 조건 미흡"], "EOL": ["검사 프로그램 이상", "검사 계측기 이상"], "PLC": ["제어 프로그램 이상", "무언정지", "설정 미스"], "Safety": ["휴먼 에러"], "Vision": ["비전 프로그램 다운", "비전 과검", "비전 통신/Alive Error", "비전 프로그램 오류", "검사 NG"], "Mecha": [], "Welding": ["LDD NG/이상", "용접 프로그램 이상", "용접기 이상"], "Communication": [], "Elec": [], "Robot": ["PAD 흡착 이상", "Robot 티칭 미흡", "배선 배관 이상", "실린더 센서 세팅 미흡", "Robot 프로그램 이상"], "Vision & Robot": [], "MES": ["MES 이상"], "CABLE": [], "resin": ["air 유입"], "PC": [], "생산준비": [], "제외": ["클리닝"]}, "kwx": ["검사NG", "비전검사NG", "계측검사NG", "비전셋팅미흡", "자재박스", "MES알람", "설정 미스", "센서 미흡", "센서 (실린더) 미흡", "자재기인", "인버터 알람", "제외", "P/G Dwon", "흡착알람", "미슈팅", "비전 오셋팅", "정기청소", "단선"]};
 const OT="__other__",$=i=>document.getElementById(i),PM=Object.fromEntries(D.procs);
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -115,8 +125,8 @@ function fillKw(){
 function val(k){const v=$(k).value;return v===OT?$(k+"X").value.trim():v}
 function fmt(v){return v?v.replace("T"," ").replace(/-/g,"."):""}
 function build(){
-  const t=id=>$(id).value.trim().replace(/\n+/g,"\n   ");
-  const L=["<<BM 이슈 공유>>","1. 발생시간 : "+fmt($("t1").value),"2. 공정 : "+$("proc").value,"3. 현상 : "+t("sym"),"4. 원인 : "+t("rsn"),"5. 조치 : "+t("act"),"6. 종료시간 : "+$("t2").value];
+  const t=id=>(($(id+"S")&&$(id+"S").value!==OT)?$(id+"S").value:$(id).value.trim()).replace(/\n+/g,"\n   ");
+  const L=["<<BM 이슈 공유>>","1. 발생시간 : "+fmt($("t1").value),"2. 공정 : "+$("proc").value,"3. 현상 : "+t("sym"),"4. 원인 : "+t("rsn"),"5. 조치 : "+t("act"),"6. 종료시간 : "+$("t2").value,"7. PM조치 필요 여부 : "+$("pm").value,"8. NG 배출 여부 : "+$("ng").value];
   const tg=[["Parts","parts"],["불량현상","defect"],["Cause","cs"],["Keyword","kw"]].map(x=>[x[0],val(x[1])]).filter(x=>x[1]);
   if(tg.length)L.push("","※ 분류 : "+tg.map(x=>x[0]+"="+x[1]).join(" | "));
   return L.join("\n");
@@ -133,8 +143,8 @@ function fin(ok,open,w){
   msg("복사 완료 → 오픈채팅방에 붙여넣기 후 전송하세요.","ok");
 }
 function send(open){
-  const miss=[["발생시간","t1"],["공정","proc"],["현상","sym"],["원인","rsn"],["조치","act"],["종료시간","t2"]].filter(x=>!$(x[1]).value.trim()).map(x=>x[0]);
-  if(miss.length)return msg("미입력 항목: "+miss.join(", "),"er");
+  const miss=[["발생시간","t1"],["공정","proc"],["현상","symS"],["원인","rsnS"],["조치","act"],["종료시간","t2"],["PM조치 필요 여부","pm"],["NG 배출 여부","ng"]].filter(x=>!(($(x[1]).value===OT?$(x[1].slice(0,3)).value:$(x[1]).value).trim())).map(x=>x[0]);
+  if(!LINE)miss.unshift("라인");if(miss.length)return msg("미입력 항목: "+miss.join(", "),"er");
   const t=build();let ok=copySync(t),w=null;
   if(open&&KAKAO&&ok)w=window.open(KAKAO,"_blank");
   if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t).then(()=>fin(true,open,null),()=>fin(false,open,null));
@@ -153,11 +163,32 @@ ps.addEventListener("change",()=>{const d=PM[ps.value]||[];$("dt").innerHTML=d.l
 fillSel("parts",D.parts,"선택");fillSel("defect",D.defect,"선택");fillSel("cs",D.cause,"선택");fillKw();
 ["parts","defect","cs","kw"].forEach(k=>$(k).addEventListener("change",()=>{$(k+"X").hidden=$(k).value!==OT;if(k==="cs")fillKw();upd()}));
 document.addEventListener("input",upd);
-$("t1").value=stamp(true);upd();
-const h0=location.href;$("qurl").value=/^https?:/.test(h0)?h0:"";
+function setLine(n){LINE=n;KAKAO=ROOMS[n]||"";document.querySelectorAll("#ln button").forEach(b=>b.classList.toggle("on",b.dataset.l===n));if(n){$("go").textContent="복사하고 "+n+"라인 오픈채팅방 열기";try{localStorage.setItem("bmpdLine",n)}catch(e){}}}
+document.querySelectorAll("#ln button").forEach(b=>b.onclick=()=>setLine(b.dataset.l));
+function hashLine(){const m=/^#line([123])$/.exec(location.hash);return m?m[1]:""}
+window.addEventListener("hashchange",()=>{const n=hashLine();if(n)setLine(n)});
+let L0=hashLine();if(!L0)try{L0=localStorage.getItem("bmpdLine")||""}catch(e){}
+setLine(L0 in ROOMS?L0:"");
+const BG=[
+['센서 미감지·위치·오인식',['LMS 클램퍼 언클램프 미감지','도어·커터·퍼지박스 센서 미감지'],['실린더/그립/핀 센서(x49.05) 위치 틀어짐','실린더 리크']],
+['비전(Vision)·레이저 검사 NG 및 오류',['리드벤딩·마이카·용접 비전 NG','카메라 연결 끊김'],['카메라 케이블 노이즈','레이저 측정 범위 설정 오류']],
+['버큠(진공)·흡착 불량 / 압력 저하',['패드/에어콘/메탈스트랩 TRF 흡착 NG','셔틀 이동 중 버큠 저하','볼트·버스바 체결기 진공압 저하'],['셔틀 이동 중 버큠 저하','볼트·버스바 체결기 진공압 저하']],
+['용접 갭 불량(GAP NG) / Repress·VRP',['상/하단 갭 불량','Repress count over','VRP NG'],['리드 들뜸·씹힘','가압지그 이물·셋팅']],
+['통신(이더넷)·MES·제어/시퀀스 오류',['MES 알람/결함보고 누락','이더넷 통신 에러','시퀀스 꼬임'],['오배선·MC OFF','인버터 설정 리셋']],
+['BFA·볼트 체결 불량 (PD/BM)',['RL/RD BFA 체결 불량','버스바 RD rundown angle 미달'],['토크 부족']],
+['핫멜트·EP 스프레이 노즐 막힘',['노즐 국부 막힘','도포 비율 저하'],['비가동 시간 핫멜트 경화']],
+['셀 스태킹 불량 / 넘어짐·낙하',['셀 스택 안 됨','바나나셀 넘어짐','부착 후 낙하'],['가압 거리 부족']],
+['세이프티·라이트커튼·도어 MC Down',['MC Down'],['스키드/모듈 진입 시 라이트 커튼 감지','rear 도어 열림']],
+['히트싱크·스틸컨테이너 얼라인/충돌',['얼라인 실패','TRF 그리퍼 충돌·파손'],['스틸컨테이너 위치 틀어짐']],
+['바코드(BCR) 리딩 불가',['BCR 리딩 불가'],['BCR 위치 틀어짐','QR코드 빛 반사','스키드 이물 추정']],
+['AMR 팔레트 투입·배출 정지',['AMR 동작 미진행'],['설비–AMR 높이 단차']]
+];
+[['symS',1],['rsnS',2]].forEach(([id,k])=>{const s=$(id);s.add(new Option('선택',''));BG.forEach(g=>{if(!g[k].length)return;const o=document.createElement('optgroup');o.label=g[0];g[k].forEach(v=>o.appendChild(new Option(v,v)));s.appendChild(o)});s.add(new Option('그 외 (직접 입력)',OT));s.addEventListener('change',()=>{$(id.slice(0,3)).hidden=s.value!==OT;upd()})});
+$('t1').value=stamp(true);upd();
+const h0=location.href.split("#")[0];$("qurl").value=/^https?:/.test(h0)?h0:"";
 $("qurl").addEventListener("input",mkqr);
 $("qf").onclick=()=>{$("qurl").value=/^https?:/.test(h0)?h0:"";mkqr()};
-$("qk").onclick=()=>{$("qurl").value=KAKAO;mkqr()};
+[1,2,3].forEach(n=>$("q"+n).onclick=()=>{$("qurl").value=/^https?:/.test(h0)?h0+"#line"+n:"";mkqr()});
 $("qd").addEventListener("toggle",mkqr);
 </script>
 </body>
