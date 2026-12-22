@@ -44,7 +44,7 @@ summary{cursor:pointer;font-weight:700}
 a{color:var(--ac)}
 #ln button{flex:1;padding:14px}
 .on{background:var(--ac);color:var(--at);border-color:var(--ac)}
-#sym,#rsn{margin-top:6px}
+#sym,#rsn,#act,#pmn{margin-top:6px}
 </style>
 </head>
 <body>
@@ -74,12 +74,14 @@ a{color:var(--ac)}
 <div class="cd">
   <label for="symS">3. 현상</label><select id="symS"></select><textarea id="sym" hidden placeholder="현상 직접 입력 (예: 볼트 체결 NG)"></textarea>
   <label for="rsnS">4. 원인</label><select id="rsnS"></select><textarea id="rsn" hidden placeholder="원인 직접 입력 (예: 탑플레이트 위치 안 맞음)"></textarea>
-  <label for="act">5. 조치</label><textarea id="act" placeholder="예) 스텝 초기화 및 탭 작업 후 가동"></textarea>
+  <label for="actS">5. 조치</label><select id="actS"></select><textarea id="act" hidden placeholder="조치 직접 입력 (예: 스텝 초기화 및 탭 작업 후 가동)"></textarea>
   <label for="t2">6. 종료시간</label>
   <div class="tr"><input id="t2" type="time"><button type="button" onclick="now('t2')">지금</button></div>
   <div class="g" style="margin-top:12px">
     <div><label for="pm">7. PM조치 필요 여부</label><select id="pm"><option value="">선택</option><option>필요</option><option>불필요</option></select></div>
     <div><label for="ng">8. NG 배출 여부</label><select id="ng"><option value="">선택</option><option>있음</option><option>없음</option></select></div>
+    <div><label for="st">9. Status</label><select id="st"><option value="">선택</option><option>On-going</option><option>Done</option><option>Monitoring</option></select></div>
+    <div id="pmw" hidden style="grid-column:1/-1"><label for="pmn">10. PM 시 필요내용 (선택)</label><textarea id="pmn" placeholder="PM 시 필요한 내용 (선택 입력)"></textarea></div>
   </div>
 </div>
 
@@ -114,19 +116,20 @@ const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 function stamp(dt){const d=new Date(),h=pad(d.getHours())+":"+pad(d.getMinutes());return dt?d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+h:h}
 function now(id){$(id).value=stamp(id==="t1");upd()}
-function fillSel(id,list,ph){const s=$(id);s.innerHTML="";s.add(new Option(ph,""));list.forEach(v=>s.add(new Option(v,v)));s.add(new Option("그 외 (직접 입력)",OT))}
+function srt(a){const k=s=>/^[\u3131-\u318e\uac00-\ud7a3]/.test(s)?0:/^[A-Za-z]/.test(s)?1:2;return a.slice().sort((x,y)=>k(x)-k(y)||x.localeCompare(y,k(x)?"en":"ko",{numeric:true,sensitivity:"base"}))}
+function fillSel(id,list,ph){const s=$(id);s.innerHTML="";s.add(new Option(ph,""));s.add(new Option("그 외 (직접 입력)",OT));srt(list).forEach(v=>s.add(new Option(v,v)))}
 function fillKw(){
-  const s=$("kw"),c=$("cs").value;s.innerHTML="";s.add(new Option("선택",""));$("kwX").hidden=true;
-  const grp=(l,a)=>{if(!a.length)return;const g=document.createElement("optgroup");g.label=l;a.forEach(v=>g.appendChild(new Option(v,v)));s.appendChild(g)};
+  const s=$("kw"),c=$("cs").value;s.innerHTML="";s.add(new Option("선택",""));s.add(new Option("그 외 (직접 입력)",OT));$("kwX").hidden=true;
+  const grp=(l,a)=>{if(!a.length)return;const g=document.createElement("optgroup");g.label=l;srt(a).forEach(v=>g.appendChild(new Option(v,v)));s.appendChild(g)};
   grp((c&&c!==OT?c+" ":"")+"Keyword",c&&c!==OT?(D.kw[c]||[]):[]);
   grp("미분류 Keyword",D.kwx);
-  s.add(new Option("그 외 (직접 입력)",OT));
 }
 function val(k){const v=$(k).value;return v===OT?$(k+"X").value.trim():v}
 function fmt(v){return v?v.replace("T"," ").replace(/-/g,"."):""}
 function build(){
   const t=id=>(($(id+"S")&&$(id+"S").value!==OT)?$(id+"S").value:$(id).value.trim()).replace(/\n+/g,"\n   ");
-  const L=["<<BM 이슈 공유>>","1. 발생시간 : "+fmt($("t1").value),"2. 공정 : "+$("proc").value,"3. 현상 : "+t("sym"),"4. 원인 : "+t("rsn"),"5. 조치 : "+t("act"),"6. 종료시간 : "+$("t2").value,"7. PM조치 필요 여부 : "+$("pm").value,"8. NG 배출 여부 : "+$("ng").value];
+  const L=["<<BM 이슈 공유>>","1. 발생시간 : "+fmt($("t1").value),"2. 공정 : "+$("proc").value,"3. 현상 : "+t("sym"),"4. 원인 : "+t("rsn"),"5. 조치 : "+t("act"),"6. 종료시간 : "+$("t2").value,"7. PM조치 필요 여부 : "+$("pm").value,"8. NG 배출 여부 : "+$("ng").value,"9. Status : "+$("st").value];
+  if($("pm").value==="필요"&&$("pmn").value.trim())L.push("10. PM 시 필요내용 : "+$("pmn").value.trim().replace(/\n+/g,"\n   "));
   const tg=[["Parts","parts"],["불량현상","defect"],["Cause","cs"],["Keyword","kw"]].map(x=>[x[0],val(x[1])]).filter(x=>x[1]);
   if(tg.length)L.push("","※ 분류 : "+tg.map(x=>x[0]+"="+x[1]).join(" | "));
   return L.join("\n");
@@ -143,7 +146,7 @@ function fin(ok,open,w){
   msg("복사 완료 → 오픈채팅방에 붙여넣기 후 전송하세요.","ok");
 }
 function send(open){
-  const miss=[["발생시간","t1"],["공정","proc"],["현상","symS"],["원인","rsnS"],["조치","act"],["종료시간","t2"],["PM조치 필요 여부","pm"],["NG 배출 여부","ng"]].filter(x=>!(($(x[1]).value===OT?$(x[1].slice(0,3)).value:$(x[1]).value).trim())).map(x=>x[0]);
+  const miss=[["발생시간","t1"],["공정","proc"],["현상","symS"],["원인","rsnS"],["조치","actS"],["종료시간","t2"],["PM조치 필요 여부","pm"],["NG 배출 여부","ng"],["Status","st"]].filter(x=>!(($(x[1]).value===OT?$(x[1].slice(0,3)).value:$(x[1]).value).trim())).map(x=>x[0]);
   if(!LINE)miss.unshift("라인");if(miss.length)return msg("미입력 항목: "+miss.join(", "),"er");
   const t=build();let ok=copySync(t),w=null;
   if(open&&KAKAO&&ok)w=window.open(KAKAO,"_blank");
@@ -169,21 +172,12 @@ function hashLine(){const m=/^#line([123])$/.exec(location.hash);return m?m[1]:"
 window.addEventListener("hashchange",()=>{const n=hashLine();if(n)setLine(n)});
 let L0=hashLine();if(!L0)try{L0=localStorage.getItem("bmpdLine")||""}catch(e){}
 setLine(L0 in ROOMS?L0:"");
-const BG=[
-['센서 미감지·위치·오인식',['LMS 클램퍼 언클램프 미감지','도어·커터·퍼지박스 센서 미감지'],['실린더/그립/핀 센서(x49.05) 위치 틀어짐','실린더 리크']],
-['비전(Vision)·레이저 검사 NG 및 오류',['리드벤딩·마이카·용접 비전 NG','카메라 연결 끊김'],['카메라 케이블 노이즈','레이저 측정 범위 설정 오류']],
-['버큠(진공)·흡착 불량 / 압력 저하',['패드/에어콘/메탈스트랩 TRF 흡착 NG','셔틀 이동 중 버큠 저하','볼트·버스바 체결기 진공압 저하'],['셔틀 이동 중 버큠 저하','볼트·버스바 체결기 진공압 저하']],
-['용접 갭 불량(GAP NG) / Repress·VRP',['상/하단 갭 불량','Repress count over','VRP NG'],['리드 들뜸·씹힘','가압지그 이물·셋팅']],
-['통신(이더넷)·MES·제어/시퀀스 오류',['MES 알람/결함보고 누락','이더넷 통신 에러','시퀀스 꼬임'],['오배선·MC OFF','인버터 설정 리셋']],
-['BFA·볼트 체결 불량 (PD/BM)',['RL/RD BFA 체결 불량','버스바 RD rundown angle 미달'],['토크 부족']],
-['핫멜트·EP 스프레이 노즐 막힘',['노즐 국부 막힘','도포 비율 저하'],['비가동 시간 핫멜트 경화']],
-['셀 스태킹 불량 / 넘어짐·낙하',['셀 스택 안 됨','바나나셀 넘어짐','부착 후 낙하'],['가압 거리 부족']],
-['세이프티·라이트커튼·도어 MC Down',['MC Down'],['스키드/모듈 진입 시 라이트 커튼 감지','rear 도어 열림']],
-['히트싱크·스틸컨테이너 얼라인/충돌',['얼라인 실패','TRF 그리퍼 충돌·파손'],['스틸컨테이너 위치 틀어짐']],
-['바코드(BCR) 리딩 불가',['BCR 리딩 불가'],['BCR 위치 틀어짐','QR코드 빛 반사','스키드 이물 추정']],
-['AMR 팔레트 투입·배출 정지',['AMR 동작 미진행'],['설비–AMR 높이 단차']]
-];
-[['symS',1],['rsnS',2]].forEach(([id,k])=>{const s=$(id);s.add(new Option('선택',''));BG.forEach(g=>{if(!g[k].length)return;const o=document.createElement('optgroup');o.label=g[0];g[k].forEach(v=>o.appendChild(new Option(v,v)));s.appendChild(o)});s.add(new Option('그 외 (직접 입력)',OT));s.addEventListener('change',()=>{$(id.slice(0,3)).hidden=s.value!==OT;upd()})});
+const SY=['Vision Error','밴딩 Vision error','Metal Strap 공급 TRF 버큠 NG','패드·에어로겔 흡착 TRF 버큠 NG','용접기 갭불량(하단)','핫멜트 도포 비율 미달','셔틀 이동 중 버큠 저하·픽 틀어짐','탑플레이트 픽업 실패','레이저 검사 가성 NG 반복'];
+const RS=['이물 감지·과검','Cell 쏠림','자재 박스 내 정렬 불량 (버큠 누수)','원인 미상·패드 흡착 상태 불량','밴딩 면밀착·지그 위치 편차','확인 중(도포 조건 편차)','바나나셀 추정·원인 파악 중','박스 정보 스키마 오류·자재 변형','이물 감지','오검 영역·위치 고정 미흡'];
+const AC=['육안 확인 후 재가동','센터 위치 조정 후 재가동','자재 재정렬 후 가동','진공압 재셋팅, 수동 정위치 후 가동','가압지그 축 조정 후 가동','재도포 후 진행','패드/배선 점검 후 재가동','오프셋/프로그램 수정, 수동 부착','육안 확인 후 패스, 마스킹 검토'];
+fillSel('symS',SY,'선택');fillSel('rsnS',RS,'선택');fillSel('actS',AC,'선택');
+['symS','rsnS','actS'].forEach(id=>$(id).addEventListener('change',()=>{$(id.slice(0,3)).hidden=$(id).value!==OT;upd()}));
+$('pm').addEventListener('change',()=>{$('pmw').hidden=$('pm').value!=='필요';upd()});
 $('t1').value=stamp(true);upd();
 const h0=location.href.split("#")[0];$("qurl").value=/^https?:/.test(h0)?h0:"";
 $("qurl").addEventListener("input",mkqr);
